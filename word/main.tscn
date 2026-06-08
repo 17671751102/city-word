@@ -1,0 +1,146 @@
+[gd_scene format=3 uid="uid://dtx5kpm8kkqde"]
+
+[ext_resource type="PackedScene" uid="uid://2ra1ri024ipq" path="res://assets/model/Cartoon_City_Free.glb" id="1_city"]
+[ext_resource type="Script" uid="uid://daotfaxjfb4ls" path="res://scripts/player.gd" id="2_player_script"]
+[ext_resource type="Script" uid="uid://y56vm7oikb1e" path="res://scripts/city_collision_generator.gd" id="3_collision_script"]
+[ext_resource type="Script" path="res://scripts/menu_ui.gd" id="4_menu_script"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_001"]
+sky_horizon_color = Color(0.646, 0.656, 0.67, 1)
+ground_bottom_color = Color(0.546, 0.576, 0.585, 1)
+ground_horizon_color = Color(0.646, 0.656, 0.67, 1)
+energy_multiplier = 1.5
+
+[sub_resource type="Sky" id="Sky_001"]
+sky_material = SubResource("ProceduralSkyMaterial_001")
+
+[sub_resource type="Environment" id="Environment_001"]
+background_mode = 2
+sky = SubResource("Sky_001")
+tonemap_mode = 2
+ssao_enabled = true
+ssil_enabled = true
+glow_enabled = true
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_x"]
+size = Vector3(600, 50, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_z"]
+size = Vector3(1, 50, 600)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_001"]
+height = 1.8
+
+[node name="Main" type="Node3D" unique_id=650568046]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1159655379]
+environment = SubResource("Environment_001")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1176923179]
+transform = Transform3D(0.866025, -0.433013, 0.25, 0, 0.866025, 0.5, -0.5, -0.75, -0.433013, 0, 0, 0)
+light_energy = 3.0
+light_angular_distance = 2.0
+shadow_enabled = true
+directional_shadow_mode = 0
+
+[node name="CityModel" type="Node3D" parent="." unique_id=596318863]
+script = ExtResource("3_collision_script")
+
+[node name="CityScene" parent="CityModel" unique_id=833453723 instance=ExtResource("1_city")]
+
+[node name="BoundaryWalls" type="Node3D" parent="." unique_id=1748757317]
+
+[node name="WallNorth" type="StaticBody3D" parent="BoundaryWalls" unique_id=1984049177]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 25, 300)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BoundaryWalls/WallNorth" unique_id=1622899056]
+shape = SubResource("BoxShape3D_wall_x")
+
+[node name="WallSouth" type="StaticBody3D" parent="BoundaryWalls" unique_id=1897205247]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 25, -300)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BoundaryWalls/WallSouth" unique_id=79372264]
+shape = SubResource("BoxShape3D_wall_x")
+
+[node name="WallEast" type="StaticBody3D" parent="BoundaryWalls" unique_id=1217061677]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, 25, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BoundaryWalls/WallEast" unique_id=1767099818]
+shape = SubResource("BoxShape3D_wall_z")
+
+[node name="WallWest" type="StaticBody3D" parent="BoundaryWalls" unique_id=15788800]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -300, 25, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BoundaryWalls/WallWest" unique_id=2026485569]
+shape = SubResource("BoxShape3D_wall_z")
+
+[node name="Player" type="CharacterBody3D" parent="." unique_id=2062240591]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 10)
+script = ExtResource("2_player_script")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player" unique_id=321857163]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_001")
+
+[node name="Camera3D" type="Camera3D" parent="Player" unique_id=520435930]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+current = true
+fov = 80.0
+
+[node name="MenuUI" type="CanvasLayer" parent="."]
+script = ExtResource("4_menu_script")
+
+[node name="MenuPanel" type="ColorRect" parent="MenuUI"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.7)
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MenuUI/MenuPanel"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = -120.0
+offset_right = 150.0
+offset_bottom = 120.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
+
+[node name="TitleLabel" type="Label" parent="MenuUI/MenuPanel/VBoxContainer"]
+layout_mode = 2
+text = "菜 单"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 36
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+
+[node name="Separator1" type="HSeparator" parent="MenuUI/MenuPanel/VBoxContainer"]
+layout_mode = 2
+
+[node name="AboutButton" type="Button" parent="MenuUI/MenuPanel/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "关 于"
+theme_override_font_sizes/font_size = 22
+
+[node name="ExitButton" type="Button" parent="MenuUI/MenuPanel/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "退 出"
+theme_override_font_sizes/font_size = 22
+
+[node name="AboutDialog" type="AcceptDialog" parent="MenuUI"]
+title = "关于"
+ok_button_text = "知道了"
+dialog_text = "本产品由 严伟力个人开发，纯属娱乐，请勿当真"
+size = Vector2(400, 150)
+
+[connection signal="pressed" from="MenuUI/MenuPanel/VBoxContainer/ExitButton" to="MenuUI" method="_on_exit_button_pressed"]
+[connection signal="pressed" from="MenuUI/MenuPanel/VBoxContainer/AboutButton" to="MenuUI" method="_on_about_button_pressed"]
